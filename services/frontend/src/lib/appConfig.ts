@@ -27,7 +27,7 @@ function resolveUrl(value: string | undefined): string {
 
 const runtime: AppRuntimeConfig = (typeof window !== "undefined" && window.__APP_CONFIG__) || {};
 
-const GITHUB_REPO_URL = "https://github.com/AET-DevOps26/team-panic-at-the-console";
+const GITHUB_REPO_URL = "https://github.com/ManuelLerchner/team-panic-at-the-console";
 
 const commitSha = import.meta.env.VITE_COMMIT_SHA || "dev";
 

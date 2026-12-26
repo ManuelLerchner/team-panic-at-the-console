@@ -150,18 +150,18 @@ See [.github/workflows/](.github/workflows/).
 | `workflow-hygiene.yml` | Push, PR, merge queue | actionlint on workflow files |
 | `semantic-pr.yml` | PR | Conventional Commits PR title check |
 | `pr-labeler.yml` | PR | Auto-labels pull requests |
-| `_build-images.yml` | Called by `release.yml`, `deploy-on-merge.yml`, `container-ci.yml` | Reusable image build (and optional push) matrix |
-| `deploy-on-merge.yml` | Push to `main` | Build, push, and deploy to Kubernetes |
-| `release.yml` | GitHub Release | Build, push, and deploy to Kubernetes and Azure |
-| `deploy-k8s.yml` | Called by `release.yml`, manual dispatch | Kubernetes deployment; decrypts SOPS values |
-| `deploy-azure-vm.yml` | Called by `release.yml`, manual dispatch | Azure deployment via OIDC and Ansible |
+| `_build-images.yml` | Called by `release.yml`, `publish-images.yml`, `container-ci.yml` | Reusable image build (and optional push) matrix |
+| `publish-images.yml` | Push to `main` | Build and push arm64 images for the Raspberry Pi deployment |
+| `release.yml` | GitHub Release | Build and push images |
+| `deploy-k8s.yml` | Manual dispatch | Kubernetes deployment; decrypts SOPS values |
+| `deploy-azure-vm.yml` | Manual dispatch | Azure deployment via OIDC and Ansible |
 | `terraform-destroy.yml` | Manual dispatch | Tears down the Azure VM infrastructure |
 
 **PR CI does not decrypt SOPS or deploy to the cluster** (no cluster credentials on PRs). Deploy workflows gate on the `kubernetes` and `azure` GitHub Environments; credentials live in repository Actions secrets (below).
 
 ### Release tags
 
-Publish a GitHub Release to trigger `release.yml`, the full release pipeline: it builds and pushes all images to GHCR (tagged with the release version and `latest`), then runs `deploy-k8s.yml` and `deploy-azure-vm.yml`. Both deploys use `needs: build`, so they start only once every image is pushed; a failed build aborts the deploys. Each deploy workflow gates on its own environment (`kubernetes` for Helm, `azure` for Terraform + Ansible).
+Publish a GitHub Release to trigger `release.yml`, which builds and pushes all images to GHCR (tagged with the release version and `latest`). This fork deploys to Kubernetes and Azure only by manual dispatch.
 
 ### Helm + SOPS
 
